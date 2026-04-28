@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DWPK – Opnamedocument</title>
+<style>
+  :root {
+    --orange: #E8620A;
+    --orange-light: #FFF0E6;
+    --navy: #0F1C2E;
+    --navy-mid: #1A2E46;
+    --border: #D4D8DE;
+    --text: #1A1A2E;
+    --muted: #5A6475;
+    --bg: #F5F6F8;
+    --white: #FFFFFF;
+    --success: #1B7A4A;
+    --error: #C0392B;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  .site-header { background: var(--navy); position: sticky; top: 0; z-index: 100; border-bottom: 3px solid var(--orange); }
+  .header-inner { max-width: 800px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; }
+  .doc-badge { background: rgba(232,98,10,0.2); color: #FFB07A; font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(232,98,10,0.35); letter-spacing: 0.06em; text-transform: uppercase; }
+
+  /* MAIN */
+  .main { max-width: 800px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* SECTION */
+  .section { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 20px; overflow: hidden; }
+  .section-header { background: var(--navy-mid); padding: 12px 20px; display: flex; align-items: center; gap: 10px; }
+  .section-icon { width: 28px; height: 28px; background: rgba(232,98,10,0.25); border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .section-icon svg { width: 14px; height: 14px; stroke: #FFB07A; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .section-title { color: white; font-size: 13px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; }
+  .section-body { padding: 20px; display: grid; gap: 16px; }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* FIELD */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field > label { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+  .field input[type="text"], .field input[type="date"], .field textarea, .field select {
+    width: 100%; border: 1.5px solid var(--border); border-radius: var(--radius);
+    padding: 10px 13px; font-size: 14px; font-family: inherit; color: var(--text);
+    background: var(--bg); transition: border-color 0.15s, box-shadow 0.15s; outline: none; appearance: none;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(232,98,10,0.12); background: white; }
+  .field textarea { min-height: 72px; resize: vertical; line-height: 1.5; }
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235A6475' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; cursor: pointer;
+  }
+
+  /* RADIO GROUP */
+  .radio-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+  .radio-option input { display: none; }
+  .radio-option label { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1.5px solid var(--border); border-radius: 20px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; transition: all 0.15s; text-transform: none; letter-spacing: 0; }
+  .radio-option input:checked + label { border-color: var(--orange); background: var(--orange-light); color: var(--orange); }
+  .radio-option label:hover { border-color: var(--orange); color: var(--orange); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; flex-shrink: 0; }
+  .radio-option input:checked + label .dot { background: currentColor; }
+
+  /* QUESTION CARD – duidelijk afgebakende deelvraag */
+  .q-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .q-label { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.4; }
+  .q-sub { font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: -4px; }
+
+  /* INLINE FOTO UPLOADER */
+  .inline-photo { margin-top: 4px; }
+  .inline-photo-btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border: 1.5px dashed var(--border); border-radius: var(--radius); font-size: 12px; font-weight: 500; color: var(--muted); cursor: pointer; background: none; transition: all 0.15s; position: relative; overflow: hidden; }
+  .inline-photo-btn:hover { border-color: var(--orange); color: var(--orange); background: var(--orange-light); }
+  .inline-photo-btn input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .inline-photo-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .inline-thumb-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .inline-thumb { position: relative; width: 72px; height: 72px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); background: var(--bg); flex-shrink: 0; }
+  .inline-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .inline-thumb button { position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%; background: rgba(0,0,0,0.65); color: white; border: none; cursor: pointer; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+  .inline-count { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* HOOFD FOTO UPLOAD */
+  .photo-drop { border: 2px dashed var(--border); border-radius: var(--radius-lg); padding: 28px 20px; text-align: center; cursor: pointer; transition: all 0.15s; position: relative; }
+  .photo-drop:hover, .photo-drop.over { border-color: var(--orange); background: var(--orange-light); }
+  .photo-drop input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .photo-drop-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+  .photo-drop-text { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .photo-drop-text span { color: var(--orange); text-decoration: underline; }
+  .photo-drop-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; margin-top: 14px; }
+  .photo-thumb { position: relative; aspect-ratio: 1; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); background: var(--bg); }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-thumb button { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,0.6); color: white; border: none; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+  .photo-count { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+  /* SUBMIT */
+  .submit-bar { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .btn-submit { width: 100%; padding: 15px; background: var(--orange); color: white; border: none; border-radius: var(--radius); font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer; letter-spacing: 0.03em; transition: background 0.15s, transform 0.1s; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .btn-submit:hover { background: #C4520A; }
+  .btn-submit:active { transform: scale(0.98); }
+  .btn-submit:disabled { background: #C4C4C4; cursor: not-allowed; }
+  .btn-submit svg { width: 18px; height: 18px; stroke: white; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .toast { display: none; padding: 12px 16px; border-radius: var(--radius); font-size: 13px; font-weight: 500; align-items: center; gap: 8px; }
+  .toast.show { display: flex; }
+  .toast.success { background: #E8F5EE; color: var(--success); border: 1px solid #A8D8BC; }
+  .toast.error { background: #FDF0EE; color: var(--error); border: 1px solid #F0BAB3; }
+  .toast svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.35); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
+  .btn-submit.loading .spinner { display: block; }
+  .btn-submit.loading .btn-label { display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Conditioneel boiler inhoud */
+  #boiler-inhoud-wrap { display: none; }
+  #boiler-inhoud-wrap.visible { display: flex; flex-direction: column; gap: 6px; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <img src="https://www.dwpk.nl/static/logo.svg" alt="DWPK" style="height: 38px; width: auto; display: block;">
+    <span class="doc-badge">Schouwdocument</span>
+  </div>
+</header>
+
+<main class="main">
+<form id="schouwForm" novalidate>
+
+  <!-- BASISGEGEVENS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+      <span class="section-title">Basisgegevens</span>
+    </div>
+    <div class="section-body grid-2">
+      <div class="field">
+        <label>Datum</label>
+        <input type="date" name="datum" id="datum" required>
+      </div>
+      <div class="field">
+        <label>Ingevuld door</label>
+        <input type="text" name="ingevuld_door" placeholder="Naam installateur">
+      </div>
+      <div class="field" style="grid-column:1/-1">
+        <label>Adres</label>
+        <input type="text" name="adres" placeholder="Straat + huisnummer, postcode, plaats" required>
+      </div>
+      <div class="field" style="grid-column:1/-1">
+        <label>Klantnaam</label>
+        <input type="text" name="klantnaam" placeholder="Voor- en achternaam klant" required>
+      </div>
+    </div>
+  </div>
+
+  <!-- WARMTEPOMP & INSTALLATIE -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <span class="section-title">Warmtepomp &amp; installatie</span>
+    </div>
+    <div class="section-body">
+
+      <!-- Vermogen dropdown -->
+      <div class="field">
+        <label>Verwacht vermogen warmtepomp</label>
+        <select name="type_warmtepomp">
+          <option value="" disabled selected>Selecteer vermogen...</option>
+          <option value="6 kW">6 kW</option>
+          <option value="9 kW">9 kW</option>
+          <option value="10 kW">10 kW</option>
+          <option value="12 kW">12 kW</option>
+          <option value="16 kW">16 kW</option>
+          <option value="22 kW">22 kW</option>
+          <option value="Nog onbekend">Nog onbekend</option>
+        </select>
+      </div>
+
+      <!-- Afgiftesysteem + inline foto -->
+      <div class="field">
+        <label>Huidige afgiftesysteem(en)</label>
+        <textarea name="afgiftesysteem" placeholder="bijv. radiatoren, vloerverwarming, ventiloconvectoren..."></textarea>
+        <div class="inline-photo">
+          <label class="inline-photo-btn">
+            <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Foto afgiftesysteem toevoegen
+            <input type="file" accept="image/*" multiple capture="environment" onchange="addInlinePhotos('afgiftesysteem', this.files)">
+          </label>
+          <div class="inline-thumb-row" id="thumbs-afgiftesysteem"></div>
+          <p class="inline-count" id="count-afgiftesysteem"></p>
+        </div>
+      </div>
+
+      <!-- Boiler ja/nee -->
+      <div class="field">
+        <label>Boiler benodigd?</label>
+        <div class="radio-group">
+          <div class="radio-option"><input type="radio" name="boiler" id="b1" value="Ja" onchange="toggleBoilerInhoud(this)"><label for="b1"><span class="dot"></span>Ja</label></div>
+          <div class="radio-option"><input type="radio" name="boiler" id="b2" value="Nee" onchange="toggleBoilerInhoud(this)"><label for="b2"><span class="dot"></span>Nee</label></div>
+          <div class="radio-option"><input type="radio" name="boiler" id="b3" value="Nader te bepalen" onchange="toggleBoilerInhoud(this)"><label for="b3"><span class="dot"></span>Nader te bepalen</label></div>
+        </div>
+      </div>
+
+      <!-- Boiler inhoud (conditioneel) -->
+      <div id="boiler-inhoud-wrap">
+        <label style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;">Verwachte inhoud boiler</label>
+        <select name="boiler_inhoud" style="width:100%;border:1.5px solid var(--border);border-radius:var(--radius);padding:10px 13px;font-size:14px;font-family:inherit;color:var(--text);background:var(--bg);appearance:none;background-image:url(data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235A6475' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E);background-repeat:no-repeat;background-position:right 12px center;padding-right:36px;outline:none;">
+          <option value="" disabled selected>Selecteer inhoud...</option>
+          <option value="80 liter">80 liter</option>
+          <option value="100 liter">100 liter</option>
+          <option value="120 liter">120 liter</option>
+          <option value="150 liter">150 liter</option>
+          <option value="200 liter">200 liter</option>
+          <option value="250 liter">250 liter</option>
+          <option value="300 liter">300 liter</option>
+          <option value="Nog onbekend">Nog onbekend</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Afwijkende leidingsystemen configuratie</label>
+        <textarea name="leidingsysteem_afwijkend" placeholder="Beschrijf eventuele afwijkingen..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Mini warmtenet van toepassing</label>
+        <div class="radio-group">
+          <div class="radio-option"><input type="radio" name="mini_warmtenet" id="mw1" value="Ja"><label for="mw1"><span class="dot"></span>Ja</label></div>
+          <div class="radio-option"><input type="radio" name="mini_warmtenet" id="mw2" value="Nee"><label for="mw2"><span class="dot"></span>Nee</label></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- METERKAST & ELEKTRA -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+      <span class="section-title">Meterkast &amp; elektra</span>
+    </div>
+    <div class="section-body">
+
+      <!-- Vraag 1: elektrisch geschikt -->
+      <div class="q-card">
+        <p class="q-label">Is de meterkast elektrisch geschikt voor de warmtepomp?</p>
+        <p class="q-sub">Denk aan vrije fase, voldoende hoofdzekering, aarding en bekabeling.</p>
+        <div class="radio-group">
+          <div class="radio-option"><input type="radio" name="meterkast_elektra" id="me1" value="Ja – geschikt"><label for="me1"><span class="dot"></span>Ja – geschikt</label></div>
+          <div class="radio-option"><input type="radio" name="meterkast_elektra" id="me2" value="Nee – niet geschikt"><label for="me2"><span class="dot"></span>Nee – niet geschikt</label></div>
+          <div class="radio-option"><input type="radio" name="meterkast_elektra" id="me3" value="Aanpassing nodig"><label for="me3"><span class="dot"></span>Aanpassing nodig</label></div>
+        </div>
+      </div>
+
+      <!-- Vraag 2: ruimte voor extra groep -->
+      <div class="q-card">
+        <p class="q-label">Is er ruimte voor bijplaatsing van een extra groep?</p>
+        <p class="q-sub">Is er een vrije automaat-positie beschikbaar in de groepenkast?</p>
+        <div class="radio-group">
+          <div class="radio-option"><input type="radio" name="meterkast_ruimte_groep" id="mrg1" value="Ja – ruimte beschikbaar"><label for="mrg1"><span class="dot"></span>Ja – ruimte beschikbaar</label></div>
+          <div class="radio-option"><input type="radio" name="meterkast_ruimte_groep" id="mrg2" value="Nee – vol"><label for="mrg2"><span class="dot"></span>Nee – vol</label></div>
+          <div class="radio-option"><input type="radio" name="meterkast_ruimte_groep" id="mrg3" value="Uitbreiding kast nodig"><label for="mrg3"><span class="dot"></span>Uitbreiding kast nodig</label></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Nutsvoorzieningen</label>
+        <textarea name="nutsvoorzieningen" placeholder="Huidige aansluitingen, capaciteit, bijzonderheden..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Beoogd kabeltrace en lengte</label>
+        <textarea name="kabeltrace" placeholder="Beschrijf route en geschatte lengte in meters..."></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LEIDINGEN & RUIMTES -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon"><svg viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M3 6h18"/><path d="M3 18h18"/></svg></div>
+      <span class="section-title">Leidingen &amp; ruimtes</span>
+    </div>
+    <div class="section-body">
+
+      <div class="field">
+        <label>Beoogd leidingtrace en lengte</label>
+        <textarea name="leidingtrace" placeholder="Beschrijf route en geschatte lengte in meters..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Kruipruimte aanwezig?</label>
+        <div class="radio-group">
+          <div class="radio-option"><input type="radio" name="kruipruimte" id="kr1" value="Ja – volledig"><label for="kr1"><span class="dot"></span>Ja – volledig</label></div>
+          <div class="radio-option"><input type="radio" name="kruipruimte" id="kr2" value="Beperkt"><label for="kr2"><span class="dot"></span>Beperkt</label></div>
+          <div class="radio-option"><input type="radio" name="kruipruimte" id="kr3" value="Nee"><label for="kr3"><span class="dot"></span>Nee</label></div>
+        </div>
+        <input type="text" name="kruipruimte_toelichting" placeholder="Indien beperkt: waar en waardoor?" style="margin-top:8px;">
+      </div>
+
+      <!-- Locatie kelder + foto -->
+      <div class="field">
+        <label>Locatie kelder</label>
+        <input type="text" name="kelder_locatie" placeholder="bijv. voor, achter, links...">
+        <div class="inline-photo">
+          <label class="inline-photo-btn">
+            <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Foto kelder toevoegen
+            <input type="file" accept="image/*" multiple capture="environment" onchange="addInlinePhotos('kelder', this.files)">
+          </label>
+          <div class="inline-thumb-row" id="thumbs-kelder"></div>
+          <p class="inline-count" id="count-kelder"></p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Afstand kelder – meterkast</label>
+        <input type="text" name="kelder_afstand" placeholder="bijv. 8 meter">
+      </div>
+
+      <div class="field">
+        <label>Bestrating – vooraf aanbrengen / deksel</label>
+        <textarea name="bestrating" placeholder="Beschrijf situatie bestrating, deksel nodig, locatie..."></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- THERMOSTAAT -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon"><svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg></div>
+      <span class="section-title">Thermostaat</span>
+    </div>
+    <div class="section-body grid-2">
+      <div class="field">
+        <label>Huidige thermostaat</label>
+        <input type="text" name="thermostaat_merk" placeholder="Merk / type">
+      </div>
+      <div class="field">
+        <label>Locatie huidige thermostaat</label>
+        <input type="text" name="thermostaat_locatie" placeholder="bijv. gang, woonkamer...">
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERIGE FOTO'S -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+      <span class="section-title">Overige foto's</span>
+    </div>
+    <div class="section-body">
+      <div class="photo-drop" id="photoDrop">
+        <input type="file" accept="image/*" multiple capture="environment" id="photoInput" onchange="handleMainFiles(this.files)">
+        <span class="photo-drop-icon">📷</span>
+        <p class="photo-drop-text"><span>Kies foto's</span> of maak direct een foto</p>
+        <p class="photo-drop-sub">JPG, PNG, HEIC – meerdere tegelijk mogelijk</p>
+      </div>
+      <div class="photo-grid" id="photoGrid"></div>
+      <p class="photo-count" id="photoCount"></p>
+    </div>
+  </div>
+
+  <!-- OPMERKINGEN -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      <span class="section-title">Opmerkingen</span>
+    </div>
+    <div class="section-body">
+      <div class="field">
+        <label>Aanvullende opmerkingen</label>
+        <textarea name="opmerkingen" placeholder="Overige bijzonderheden, aandachtspunten of aanbevelingen..." style="min-height:100px;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="submit-bar">
+    <div class="toast" id="toast">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      <span id="toastMsg"></span>
+    </div>
+    <button type="submit" class="btn-submit" id="submitBtn">
+      <div class="spinner"></div>
+      <span class="btn-label" style="display:flex;align-items:center;gap:8px;">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Schouwdocument versturen
+      </span>
+    </button>
+  </div>
+
+</form>
+</main>
+
+<script>
+  const WEBHOOK_URL = 'https://n8n.ltaenergy.nl/webhook/Wardsforms';
+
+  // Datum auto-invullen
+  document.getElementById('datum').valueAsDate = new Date();
+
+  // Boiler inhoud conditioneel tonen
+  function toggleBoilerInhoud(radio) {
+    document.getElementById('boiler-inhoud-wrap').classList.toggle('visible', radio.value === 'Ja');
+  }
+
+  // Inline foto's per sectie
+  const inlinePhotos = {};
+
+  function addInlinePhotos(key, incoming) {
+    if (!inlinePhotos[key]) inlinePhotos[key] = [];
+    for (const f of incoming) {
+      if (!inlinePhotos[key].some(p => p.name === f.name && p.size === f.size)) {
+        inlinePhotos[key].push(f);
+      }
+    }
+    renderInlineThumbs(key);
+  }
+
+  function renderInlineThumbs(key) {
+    const row = document.getElementById('thumbs-' + key);
+    const cnt = document.getElementById('count-' + key);
+    if (!row) return;
+    row.innerHTML = '';
+    (inlinePhotos[key] || []).forEach((f, i) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'inline-thumb';
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(f);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = '✕';
+      btn.onclick = () => { inlinePhotos[key].splice(i, 1); renderInlineThumbs(key); };
+      wrap.appendChild(img); wrap.appendChild(btn); row.appendChild(wrap);
+    });
+    const n = (inlinePhotos[key] || []).length;
+    cnt.textContent = n > 0 ? `${n} foto${n !== 1 ? "'s" : ''} toegevoegd` : '';
+  }
+
+  // Overige / hoofd-foto's
+  let mainPhotos = [];
+
+  function handleMainFiles(incoming) {
+    for (const f of incoming) {
+      if (!mainPhotos.some(p => p.name === f.name && p.size === f.size)) mainPhotos.push(f);
+    }
+    renderMainThumbs();
+  }
+
+  function renderMainThumbs() {
+    const grid = document.getElementById('photoGrid');
+    const cnt  = document.getElementById('photoCount');
+    grid.innerHTML = '';
+    mainPhotos.forEach((f, i) => {
+      const wrap = document.createElement('div'); wrap.className = 'photo-thumb';
+      const img = document.createElement('img'); img.src = URL.createObjectURL(f);
+      const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = '✕';
+      btn.onclick = () => { mainPhotos.splice(i, 1); renderMainThumbs(); };
+      wrap.appendChild(img); wrap.appendChild(btn); grid.appendChild(wrap);
+    });
+    cnt.textContent = mainPhotos.length > 0 ? `${mainPhotos.length} foto${mainPhotos.length !== 1 ? "'s" : ''} geselecteerd` : '';
+  }
+
+  const drop = document.getElementById('photoDrop');
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); handleMainFiles(e.dataTransfer.files); });
+
+  // Toast
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.className = 'toast show ' + type;
+    document.getElementById('toastMsg').textContent = msg;
+    setTimeout(() => t.classList.remove('show'), 6000);
+  }
+
+  // Submit
+  document.getElementById('schouwForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    btn.classList.add('loading'); btn.disabled = true;
+
+    try {
+      const fd = new FormData(e.target);
+      const payload = {};
+      fd.forEach((val, key) => { payload[key] = val; });
+
+      // Foto verkleinen + naar base64 (max 1200px, 80% kwaliteit)
+      async function resizeAndEncode(file) {
+        return new Promise((res, rej) => {
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.onload = () => {
+            const MAX = 1200;
+            let w = img.width, h = img.height;
+            if (w > MAX || h > MAX) {
+              if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
+              else       { w = Math.round(w * MAX / h); h = MAX; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            URL.revokeObjectURL(url);
+            res({ naam: file.name, type: 'image/jpeg', data: canvas.toDataURL('image/jpeg', 0.80) });
+          };
+          img.onerror = rej;
+          img.src = url;
+        });
+      }
+
+      // Toon voortgang bij meerdere foto's
+      const allFotoCount = Object.values(inlinePhotos).flat().length + mainPhotos.length;
+      if (allFotoCount > 0) {
+        document.getElementById('toastMsg') && showToast(`Foto's verwerken (0/${allFotoCount})...`, 'success');
+      }
+
+      const fotos = {};
+      let done = 0;
+      for (const [key, files] of Object.entries(inlinePhotos)) {
+        if (files.length > 0) {
+          fotos[key] = [];
+          for (const f of files) {
+            fotos[key].push(await resizeAndEncode(f));
+            done++;
+            if (allFotoCount > 1) showToast(`Foto's verwerken (${done}/${allFotoCount})...`, 'success');
+          }
+        }
+      }
+      if (mainPhotos.length > 0) {
+        fotos['overig'] = [];
+        for (const f of mainPhotos) {
+          fotos['overig'].push(await resizeAndEncode(f));
+          done++;
+          if (allFotoCount > 1) showToast(`Foto's verwerken (${done}/${allFotoCount})...`, 'success');
+        }
+      }
+      payload.fotos = fotos;
+
+      await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(payload)
+      });
+      showToast('Schouwdocument succesvol verstuurd!', 'success');
+    } catch (err) {
+      showToast('Versturen mislukt: ' + err.message, 'error');
+      console.error(err);
+    } finally {
+      btn.classList.remove('loading'); btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
